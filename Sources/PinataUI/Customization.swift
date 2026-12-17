@@ -254,6 +254,22 @@ public struct FullShoppingCustomization {
   }
 }
 
+public struct CreditEngineCustomization {
+  public var rentReportingTitle: String?
+  public var creditScoreTitle: String?
+  public var currentPageUrl: String?
+
+  public init() {}
+
+  func toJSON() -> [String: Any]? {
+    json([
+      "rentReportingTitle": rentReportingTitle,
+      "creditScoreTitle": creditScoreTitle,
+      "currentPageUrl": currentPageUrl,
+    ])
+  }
+}
+
 /// Builds a dictionary with the non-nil pairs only; nil when nothing was set.
 /// Nested empty objects (nil) are dropped too.
 func json(_ pairs: [String: Any?]) -> [String: Any]? {
