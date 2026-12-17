@@ -77,6 +77,15 @@ final class HostPageTests: XCTestCase {
     XCTAssertTrue(attributes.contains("usertoken=\"a&quot;b&#39;c&amp;d\""))
   }
 
+  func testErrorMessageIsEscapedForTheAttributeAndLeftOutWhenNotSet() {
+    let attributes = HostPage.buildElementAttributes(
+      environment: .production, userToken: nil, customization: [:], errorMessage: "Can't load \"credit\"")
+    XCTAssertTrue(attributes.contains(" errorMessage=\"Can&#39;t load &quot;credit&quot;\""))
+    XCTAssertFalse(
+      HostPage.buildElementAttributes(environment: .production, userToken: nil, customization: [:])
+        .contains("errorMessage"))
+  }
+
   func testCustomizationJsonIsEscapedInsideSingleQuotes() {
     let attributes = HostPage.buildElementAttributes(
       environment: .production, userToken: nil, customization: ["ctaText": "Gabriel's deals"])
