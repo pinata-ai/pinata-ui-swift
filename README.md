@@ -1,9 +1,10 @@
 # pinata-ui-swift
 
-iOS SDK for the Piñata marketplace components. Each component is a native `UIView` that renders
-the Piñata web component in a `WKWebView` and delivers its events to your app as typed callbacks.
-It is the native counterpart of [pinata-ui-react-native](https://github.com/pinata-ai/pinata-ui-react-native)
-and the twin of [pinata-ui-kotlin](https://github.com/pinata-ai/pinata-ui-kotlin).
+iOS SDK for the Piñata components: the marketplace and the credit engine. Each component is a native
+`UIView` that renders the Piñata web component in a `WKWebView` and delivers its events to your app
+as typed callbacks. It is the native counterpart of
+[pinata-ui-react-native](https://github.com/pinata-ai/pinata-ui-react-native) and the twin of
+[pinata-ui-kotlin](https://github.com/pinata-ai/pinata-ui-kotlin).
 
 [Partner API reference](https://www.pinata.ai/partners/api/v1/redoc/)
 
@@ -37,10 +38,14 @@ Then `import PinataUI` where you use the views.
 | `PinataMarketplaceWalletView` | `pinata-marketplace-wallet` | Optional: leave it out for renters who are not on Piñata yet |
 | `PinataMarketplacePreviewView` | `pinata-marketplace-preview` | Optional: leave it out for renters who are not on Piñata yet |
 | `PinataFullShoppingView` | `pinata-marketplace-full-shopping` | Required: without it the view stays empty |
+| `PinataCreditEngineView` | `credit-engine-pinata` | Required: without it the view stays empty |
 
 Wallet and Preview run in event mode: a tap that would open the marketplace reaches your app as
 a `MarketplaceOpenEvent` instead of navigating. Your app then opens Full Shopping, the complete
 marketplace.
+
+The credit engine is self-contained: rent reporting, the credit score and their onboarding all
+happen inside the view, and it sends no navigation events to your app.
 
 ## Usage
 
@@ -146,6 +151,30 @@ final class WalletCardViewController: UIViewController {
 }
 ```
 
+Show the credit engine. It decides what the renter sees from their account (rent reporting, the
+credit score, or the onboarding when it is still needed):
+
+```swift
+import PinataUI
+import UIKit
+
+final class CreditEngineViewController: UIViewController {
+  var token: String?
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    let creditEngine = PinataCreditEngineView(frame: view.bounds)
+    creditEngine.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    creditEngine.environment = .sandbox
+    creditEngine.userToken = token  // required
+    creditEngine.customization.rentReportingTitle = "Rent reporting"
+    creditEngine.onError = { message in print("Pinata: \(message)") }
+    view.addSubview(creditEngine)
+    creditEngine.load()
+  }
+}
+```
+
 ## Events
 
 `MarketplaceOpenEvent` has `source`, `authenticated`, `detailsId`, `detailsType` and `entryPoint`.
@@ -171,8 +200,9 @@ All callbacks run on the main thread.
 ## Customization
 
 Each view has a typed `customization` (`WalletCustomization`, `PreviewCustomization`,
-`FullShoppingCustomization`) whose fields map to the web component's `customization` keys. Only
-the fields you set are sent; the component applies its defaults to the rest.
+`FullShoppingCustomization`, `CreditEngineCustomization`) whose fields map to the web component's
+`customization` keys. Only the fields you set are sent; the component applies its defaults to the
+rest.
 
 ```swift
 wallet.customization.ctaText = "Browse marketplace"
@@ -183,6 +213,12 @@ Keys the SDK does not type yet go in `extraCustomization` (a `[String: Any]`), a
 objects such as `labels` or `colorScheme`. The two are merged key by key at every level, so a key
 added to the web component works without an SDK update. When both set the same key, the typed
 field wins.
+
+`CreditEngineCustomization` has `rentReportingTitle` and `creditScoreTitle` (the titles of the two
+sections) and `currentPageUrl` (the screen that shows the component, used in analytics).
+
+Every view also has `errorMessage`: the text the component shows when it fails to load, in place
+of its default message.
 
 ## Good to know
 
@@ -196,8 +232,13 @@ field wins.
 - **Single use:** when the view is removed from its superview it destroys its `WKWebView`. To
   show the component again, create a new instance. A screen pushed on top of it does not remove
   it: going back shows the component as it was.
-- **Links:** pages that leave the marketplace, such as a deal on the merchant's site, open in an
-  in-app Safari view (`SFSafariViewController`).
+- **Links:** pages that leave the component, such as a deal on the merchant's site, open in an
+  in-app Safari view (`SFSafariViewController`). Email and phone links (`mailto:`, `tel:`, `sms:`)
+  open in the device's apps.
+- **File uploads:** when the component asks for a file (the credit engine asks for the lease and
+  for a payment proof), iOS shows its own picker. Add `NSCameraUsageDescription` to your app's
+  `Info.plist`: the picker can offer to take a photo, and iOS closes an app that opens the camera
+  without that text.
 - **Debugging:** in Debug builds the web view is inspectable from Safari on the Mac
   (Develop > your device or simulator), on iOS 16.4 or later.
 
@@ -209,8 +250,8 @@ Requirements: Xcode 16 or newer. The package has no dependencies.
 xcodebuild test -scheme PinataUI -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO
 ```
 
-The demo app (`Example/`, SwiftUI, V2 flow: Wallet and Preview open Full Shopping on the
-clicked item) is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+The demo app (`Example/`, SwiftUI, V2 flow: Wallet and Preview open Full Shopping on the clicked
+item, plus the credit engine) is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
 ```bash
 brew install xcodegen
@@ -219,8 +260,8 @@ open Example/PinataUIExample.xcodeproj
 ```
 
 Pick a simulator and run. Token and environment come from the scheme's environment variables
-(Edit Scheme > Run > Arguments): `PINATA_DEMO_TOKEN` (empty runs anonymous, Full Shopping won't
-open) and `PINATA_DEMO_ENV` (`production`, `sandbox` or `dev`).
+(Edit Scheme > Run > Arguments): `PINATA_DEMO_TOKEN` (empty runs anonymous, Full Shopping and the
+credit engine won't open) and `PINATA_DEMO_ENV` (`production`, `sandbox` or `dev`).
 
 Releases are tags `v<version>` on `main`; Swift Package Manager resolves them directly. The Swift
 code blocks in this README are compiled by the test suite (`ReadmeSnippets.swift`), so keep both

@@ -29,11 +29,13 @@ enum HostPage {
   static func buildElementAttributes(
     environment: PinataEnvironment,
     userToken: String?,
-    customization: [String: Any]
+    customization: [String: Any],
+    errorMessage: String? = nil
   ) -> String {
     var attributes = " useFixedHeight=\"false\""
     if let element = environment.elementEnvironment { attributes += " environment=\"\(element)\"" }
     if let userToken { attributes += " usertoken=\"\(escapeAttribute(userToken))\"" }
+    if let errorMessage { attributes += " errorMessage=\"\(escapeAttribute(errorMessage))\"" }
     attributes += " customization='\(escapeAttribute(serialize(customization)))'"
     return attributes
   }
@@ -58,6 +60,10 @@ enum HostPage {
     </body>
     </html>
     """
+  }
+
+  static func opensWithSystem(_ url: URL) -> Bool {
+    ["mailto", "tel", "sms"].contains(url.scheme?.lowercased() ?? "")
   }
 
   static func escapeAttribute(_ value: String) -> String {

@@ -87,6 +87,21 @@ final class CustomizationTests: XCTestCase {
     XCTAssertEqual(json["usePinataColors"] as? Bool, false)
   }
 
+  func testCreditEngineCustomizationUsesTheWebKeys() throws {
+    var customization = CreditEngineCustomization()
+    XCTAssertNil(customization.toJSON())
+
+    customization.rentReportingTitle = "Rent history"
+    customization.creditScoreTitle = "Score"
+    customization.currentPageUrl = "app://home"
+    let json = try XCTUnwrap(customization.toJSON())
+
+    XCTAssertEqual(json["rentReportingTitle"] as? String, "Rent history")
+    XCTAssertEqual(json["creditScoreTitle"] as? String, "Score")
+    XCTAssertEqual(json["currentPageUrl"] as? String, "app://home")
+    XCTAssertEqual(json.count, 3)
+  }
+
   func testRenterAttributesSerializeUnderAttributes() throws {
     var customization = PreviewCustomization()
     customization.attributes.zipCode = "33130"

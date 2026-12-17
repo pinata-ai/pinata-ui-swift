@@ -77,6 +77,23 @@ final class HostPageTests: XCTestCase {
     XCTAssertTrue(attributes.contains("usertoken=\"a&quot;b&#39;c&amp;d\""))
   }
 
+  func testErrorMessageIsEscapedForTheAttributeAndLeftOutWhenNotSet() {
+    let attributes = HostPage.buildElementAttributes(
+      environment: .production, userToken: nil, customization: [:], errorMessage: "Can't load \"credit\"")
+    XCTAssertTrue(attributes.contains(" errorMessage=\"Can&#39;t load &quot;credit&quot;\""))
+    XCTAssertFalse(
+      HostPage.buildElementAttributes(environment: .production, userToken: nil, customization: [:])
+        .contains("errorMessage"))
+  }
+
+  func testSupportLinksOpenWithTheSystemAndPagesStayInTheComponent() {
+    XCTAssertTrue(HostPage.opensWithSystem(URL(string: "mailto:support@pinata.ai")!))
+    XCTAssertTrue(HostPage.opensWithSystem(URL(string: "TEL:+15555550100")!))
+    XCTAssertTrue(HostPage.opensWithSystem(URL(string: "sms:+15555550100")!))
+    XCTAssertFalse(HostPage.opensWithSystem(URL(string: "https://cdn.plaid.com/link/v2/stable/link.html")!))
+    XCTAssertFalse(HostPage.opensWithSystem(URL(string: "about:blank")!))
+  }
+
   func testCustomizationJsonIsEscapedInsideSingleQuotes() {
     let attributes = HostPage.buildElementAttributes(
       environment: .production, userToken: nil, customization: ["ctaText": "Gabriel's deals"])

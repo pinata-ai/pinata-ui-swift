@@ -18,7 +18,7 @@ enum Demo {
 }
 
 enum Screen: Hashable {
-  case walletAnonymous, walletLoggedIn, previewLoggedIn
+  case walletAnonymous, walletLoggedIn, previewLoggedIn, creditEngine
   case fullShopping(detailsId: String?, detailsType: String?)
 
   var title: String {
@@ -26,6 +26,7 @@ enum Screen: Hashable {
     case .walletAnonymous: return "Wallet anonymous"
     case .walletLoggedIn: return "Wallet logged in"
     case .previewLoggedIn: return "Preview logged in"
+    case .creditEngine: return "Credit engine"
     case .fullShopping: return "Full Shopping"
     }
   }
@@ -40,7 +41,9 @@ struct ContentView: View {
     NavigationStack(path: $path) {
       VStack(spacing: 0) {
         Picker("Component", selection: $selected) {
-          ForEach([Screen.walletAnonymous, .walletLoggedIn, .previewLoggedIn], id: \.self) { Text($0.title) }
+          ForEach([Screen.walletAnonymous, .walletLoggedIn, .previewLoggedIn, .creditEngine], id: \.self) {
+            Text($0.title)
+          }
         }
         .pickerStyle(.segmented)
         .padding()
@@ -82,6 +85,12 @@ struct ContentView: View {
       PinataComponent { configured(PinataMarketplaceWalletView(), userToken: Demo.token) }
     case .previewLoggedIn:
       PinataComponent { configured(PinataMarketplacePreviewView(), userToken: Demo.token) }
+    case .creditEngine:
+      if Demo.token == nil {
+        Text("No PINATA_DEMO_TOKEN set; the credit engine needs a user token").padding()
+      } else {
+        PinataComponent { configured(PinataCreditEngineView(), userToken: Demo.token) }
+      }
     case .fullShopping(let detailsId, let detailsType):
       if Demo.token == nil {
         // A real app would onboard the user here (authenticated=false) before opening the marketplace.

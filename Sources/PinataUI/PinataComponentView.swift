@@ -19,6 +19,7 @@ open class PinataComponentView: UIView {
   public var environment: PinataEnvironment = .production
   public var userToken: String?
   public var companyName: String?
+  public var errorMessage: String?
   /// Escape hatch for `customization` keys the SDK does not type yet; typed values win.
   public var extraCustomization: [String: Any] = [:]
   public var onMarketplaceOpen: ((MarketplaceOpenEvent) -> Void)?
@@ -149,7 +150,8 @@ open class PinataComponentView: UIView {
 
   func elementAttributes() -> String {
     HostPage.buildElementAttributes(
-      environment: environment, userToken: userToken, customization: buildCustomization())
+      environment: environment, userToken: userToken, customization: buildCustomization(),
+      errorMessage: errorMessage)
   }
 
   private func buildHostPage() -> String {
@@ -185,6 +187,11 @@ private final class Bridge: NSObject, WKScriptMessageHandler, WKNavigationDelega
     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
   ) {
     guard let view, let url = navigationAction.request.url else { return decisionHandler(.allow) }
+    if HostPage.opensWithSystem(url) {
+      view.popups.removeAll { $0 == webView }
+      UIApplication.shared.open(url)
+      return decisionHandler(.cancel)
+    }
     if view.popups.contains(webView) {
       guard url.scheme?.hasPrefix("http") == true else { return decisionHandler(.allow) }  // about:blank
       view.popups.removeAll { $0 == webView }
