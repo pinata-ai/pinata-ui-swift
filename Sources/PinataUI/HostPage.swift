@@ -62,6 +62,10 @@ enum HostPage {
     """
   }
 
+  static func opensWithSystem(_ url: URL) -> Bool {
+    ["mailto", "tel", "sms"].contains(url.scheme?.lowercased() ?? "")
+  }
+
   static func escapeAttribute(_ value: String) -> String {
     value
       .replacingOccurrences(of: "&", with: "&amp;")

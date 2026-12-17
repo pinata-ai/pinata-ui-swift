@@ -187,6 +187,11 @@ private final class Bridge: NSObject, WKScriptMessageHandler, WKNavigationDelega
     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
   ) {
     guard let view, let url = navigationAction.request.url else { return decisionHandler(.allow) }
+    if HostPage.opensWithSystem(url) {
+      view.popups.removeAll { $0 == webView }
+      UIApplication.shared.open(url)
+      return decisionHandler(.cancel)
+    }
     if view.popups.contains(webView) {
       guard url.scheme?.hasPrefix("http") == true else { return decisionHandler(.allow) }  // about:blank
       view.popups.removeAll { $0 == webView }
