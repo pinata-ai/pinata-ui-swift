@@ -31,6 +31,20 @@ final class LifecycleTests: XCTestCase {
     XCTAssertEqual(view.componentCustomization()?["observeWidth"] as? Bool, true)
   }
 
+  func testCreditEngineLoadsItsComponentWithTheTokenTheTextsAndTheErrorMessage() {
+    let view = PinataCreditEngineView()
+    view.userToken = "token"
+    view.errorMessage = "Try again later"
+    view.customization.rentReportingTitle = "Rent history"
+
+    XCTAssertEqual(view.componentTag, "credit-engine-pinata")
+    XCTAssertNil(view.buildCustomization()["navigationMode"])
+    XCTAssertEqual(
+      view.elementAttributes(),
+      " useFixedHeight=\"false\" usertoken=\"token\" errorMessage=\"Try again later\""
+        + " customization='{&quot;rentReportingTitle&quot;:&quot;Rent history&quot;}'")
+  }
+
   func testContentHeightMessageReachesTheCallback() {
     let view = PinataMarketplaceWalletView()
     var heights: [CGFloat] = []
