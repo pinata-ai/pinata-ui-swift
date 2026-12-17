@@ -69,6 +69,25 @@ final class WalletCardViewController: UIViewController {
 }
 
 import PinataUI
+import UIKit
+
+final class CreditEngineViewController: UIViewController {
+  var token: String?
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    let creditEngine = PinataCreditEngineView(frame: view.bounds)
+    creditEngine.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    creditEngine.environment = .sandbox
+    creditEngine.userToken = token  // required
+    creditEngine.customization.rentReportingTitle = "Rent reporting"
+    creditEngine.onError = { message in print("Pinata: \(message)") }
+    view.addSubview(creditEngine)
+    creditEngine.load()
+  }
+}
+
+import PinataUI
 import SwiftUI
 
 struct WalletScreen: UIViewRepresentable {
