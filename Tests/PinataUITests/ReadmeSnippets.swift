@@ -1,6 +1,6 @@
-// The Swift code blocks of README.md, verbatim, so the integration guide always compiles.
-// `ReadmeSnippetsTests` checks that every block in the README appears in this file as is,
-// which is why the imports repeat and the last snippet sits at column 0 inside its wrapper.
+// The Swift code blocks of README.md and CREDIT_ENGINE.md, verbatim, so the guides always compile.
+// `ReadmeSnippetsTests` checks that every block in them appears in this file as is,
+// which is why the imports repeat and the last snippets sit at column 0 inside their wrappers.
 
 import PinataUI
 import UIKit
@@ -106,7 +106,30 @@ struct WalletScreen: UIViewRepresentable {
   func updateUIView(_ uiView: PinataMarketplaceWalletView, context: Context) {}
 }
 
+import PinataUI
+import SwiftUI
+
+struct CreditEngineScreen: UIViewRepresentable {
+  let token: String
+
+  func makeUIView(context: Context) -> PinataCreditEngineView {
+    let creditEngine = PinataCreditEngineView()
+    creditEngine.environment = .sandbox
+    creditEngine.userToken = token
+    creditEngine.load()
+    return creditEngine
+  }
+
+  func updateUIView(_ uiView: PinataCreditEngineView, context: Context) {}
+}
+
 func customizationSnippet(wallet: PinataMarketplaceWalletView) {
 wallet.customization.ctaText = "Browse marketplace"
 wallet.customization.colorScheme.primaryColor = "#0055FF"
+}
+
+func creditEngineCustomizationSnippet(creditEngine: PinataCreditEngineView) {
+creditEngine.customization.rentReportingTitle = "My rent payments"
+creditEngine.customization.creditScoreTitle = "My score"
+creditEngine.customization.currentPageUrl = "native-app/credit"
 }
