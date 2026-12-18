@@ -120,7 +120,10 @@ open class PinataComponentView: UIView {
   /// Opens a page outside the component (a deal, the full Pinata account) in Safari.
   fileprivate func openExternally(_ url: URL) {
     if let presenter = presentingViewController {
-      presenter.present(SFSafariViewController(url: url), animated: true)
+      let safari = SFSafariViewController(url: url)
+      safari.modalPresentationStyle = .overFullScreen
+      safari.modalPresentationCapturesStatusBarAppearance = true
+      presenter.present(safari, animated: true)
     } else {
       UIApplication.shared.open(url)
     }
