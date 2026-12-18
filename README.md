@@ -45,7 +45,8 @@ a `MarketplaceOpenEvent` instead of navigating. Your app then opens Full Shoppin
 marketplace.
 
 The credit engine is self-contained: rent reporting, the credit score and their onboarding all
-happen inside the view, and it sends no navigation events to your app.
+happen inside the view, and it sends no navigation events to your app. It has its own guide:
+[CREDIT_ENGINE.md](CREDIT_ENGINE.md).
 
 ## Usage
 
@@ -151,29 +152,8 @@ final class WalletCardViewController: UIViewController {
 }
 ```
 
-Show the credit engine. It decides what the renter sees from their account (rent reporting, the
-credit score, or the onboarding when it is still needed):
-
-```swift
-import PinataUI
-import UIKit
-
-final class CreditEngineViewController: UIViewController {
-  var token: String?
-
-  override func viewDidLoad() {
-    super.viewDidLoad()
-    let creditEngine = PinataCreditEngineView(frame: view.bounds)
-    creditEngine.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    creditEngine.environment = .sandbox
-    creditEngine.userToken = token  // required
-    creditEngine.customization.rentReportingTitle = "Rent reporting"
-    creditEngine.onError = { message in print("Pinata: \(message)") }
-    view.addSubview(creditEngine)
-    creditEngine.load()
-  }
-}
-```
+The credit engine is shown the same way, with `PinataCreditEngineView`. Its code, customization
+and what it needs from your app are in [CREDIT_ENGINE.md](CREDIT_ENGINE.md).
 
 ## Events
 
@@ -214,9 +194,6 @@ objects such as `labels` or `colorScheme`. The two are merged key by key at ever
 added to the web component works without an SDK update. When both set the same key, the typed
 field wins.
 
-`CreditEngineCustomization` has `rentReportingTitle` and `creditScoreTitle` (the titles of the two
-sections) and `currentPageUrl` (the screen that shows the component, used in analytics).
-
 Every view also has `errorMessage`: the text the component shows when it fails to load, in place
 of its default message.
 
@@ -235,10 +212,6 @@ of its default message.
 - **Links:** pages that leave the component, such as a deal on the merchant's site, open in an
   in-app Safari view (`SFSafariViewController`). Email and phone links (`mailto:`, `tel:`, `sms:`)
   open in the device's apps.
-- **File uploads:** when the component asks for a file (the credit engine asks for the lease and
-  for a payment proof), iOS shows its own picker. Add `NSCameraUsageDescription` to your app's
-  `Info.plist`: the picker can offer to take a photo, and iOS closes an app that opens the camera
-  without that text.
 - **Debugging:** in Debug builds the web view is inspectable from Safari on the Mac
   (Develop > your device or simulator), on iOS 16.4 or later.
 
@@ -264,8 +237,8 @@ Pick a simulator and run. Token and environment come from the scheme's environme
 credit engine won't open) and `PINATA_DEMO_ENV` (`production`, `sandbox` or `dev`).
 
 Releases are tags `v<version>` on `main`; Swift Package Manager resolves them directly. The Swift
-code blocks in this README are compiled by the test suite (`ReadmeSnippets.swift`), so keep both
-in sync.
+code blocks in this README and in [CREDIT_ENGINE.md](CREDIT_ENGINE.md) are compiled by the test
+suite (`ReadmeSnippets.swift`), so keep them in sync.
 
 ## License
 
