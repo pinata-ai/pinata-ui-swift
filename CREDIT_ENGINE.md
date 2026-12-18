@@ -143,6 +143,9 @@ case, or the text you set in `errorMessage`.
 - **File uploads:** when the onboarding asks for a file, such as the lease or a payment proof,
   iOS shows its own picker (photo library, camera or files). It only needs the
   `NSCameraUsageDescription` from the installation.
+- **Bank connection:** the credit engine connects the renter's bank with Plaid inside the view.
+  A bank that signs in on its own site opens in the in-app Safari view; after the renter finishes
+  there and closes it, the component carries on by itself.
 - **Links:** pages that leave the component open in an in-app Safari view
   (`SFSafariViewController`). Email and phone links (`mailto:`, `tel:`, `sms:`) open in the
   device's apps.
